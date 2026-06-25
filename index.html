@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BewertHub – Firmenbewertungen</title>
+<style>
+  :root {
+    --navy: #0F2040;
+    --navy-light: #1a3055;
+    --gold: #C9A227;
+    --gold-dark: #A8861F;
+    --purple: #7F77DD;
+    --purple-light: #EEEDFE;
+    --purple-dark: #3C3489;
+    --red: #A32D2D;
+    --red-light: #FCEBEB;
+    --red-dark: #791F1F;
+    --green: #27500A;
+    --green-light: #EAF3DE;
+    --orange: #854F0B;
+    --orange-light: #FAEEDA;
+    --bg: #F5F4F2;
+    --surface: #FFFFFF;
+    --surface2: #F8F7F5;
+    --border: rgba(0,0,0,0.12);
+    --border-strong: rgba(0,0,0,0.22);
+    --text: #1a1a18;
+    --text2: #5a5a56;
+    --text3: #888780;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  .hidden { display: none !important; }
+
+  /* NAV */
+  .nav { background: var(--navy); height: 54px; display: flex; align-items: center; justify-content: space-between; padding: 0 1.5rem; position: sticky; top: 0; z-index: 100; }
+  .nav-logo { font-size: 16px; font-weight: 700; color: #fff; cursor: pointer; letter-spacing: -0.02em; }
+  .nav-logo span { color: var(--gold); }
+  .nav-right { display: flex; align-items: center; gap: 8px; }
+  .nav-user { display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.8); font-size: 13px; }
+
+  /* ADMIN NAV */
+  .admin-subnav { background: #141428; border-bottom: 1px solid rgba(127,119,221,0.25); display: flex; gap: 4px; padding: 0 1.5rem; height: 42px; align-items: center; }
+  .admin-subnav.hidden { display: none; }
+  .at { background: transparent; border: none; padding: 6px 14px; font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.45); cursor: pointer; border-radius: var(--radius); font-family: inherit; transition: all 0.15s; display: flex; align-items: center; gap: 5px; }
+  .at:hover { color: rgba(255,255,255,0.8); background: rgba(255,255,255,0.06); }
+  .at.active { color: #AFA9EC; background: rgba(127,119,221,0.18); }
+
+  /* BUTTONS */
+  .btn { padding: 7px 14px; border-radius: var(--radius); font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; border: none; transition: all 0.15s; display: inline-flex; align-items: center; gap: 5px; }
+  .btn:active { transform: scale(0.97); }
+  .btn-ghost { background: rgba(255,255,255,0.1); color: #fff; }
+  .btn-ghost:hover { background: rgba(255,255,255,0.18); }
+  .btn-gold { background: var(--gold); color: var(--navy); }
+  .btn-gold:hover { background: var(--gold-dark); }
+  .btn-navy { background: var(--navy); color: #fff; }
+  .btn-navy:hover { background: var(--navy-light); }
+  .btn-purple { background: var(--purple); color: #fff; }
+  .btn-purple:hover { filter: brightness(0.9); }
+  .btn-outline { background: transparent; color: var(--text); border: 0.5px solid var(--border-strong); }
+  .btn-outline:hover { background: var(--surface2); }
+  .btn-danger { background: transparent; color: var(--red); border: 0.5px solid var(--red); }
+  .btn-danger:hover { background: var(--red-light); }
+  .btn-success { background: transparent; color: var(--green); border: 0.5px solid var(--green); }
+  .btn-success:hover { background: var(--green-light); }
+  .btn-warn { background: transparent; color: var(--orange); border: 0.5px solid var(--orange); }
+  .btn-warn:hover { background: var(--orange-light); }
+  .btn-sm { padding: 5px 10px; font-size: 11px; }
+  .btn-full { width: 100%; justify-content: center; padding: 11px; font-size: 13px; }
+
+  /* FORMS */
+  .field { margin-bottom: 14px; }
+  .lbl { font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 5px; display: block; }
+  .inp { width: 100%; padding: 9px 12px; font-size: 13px; font-family: inherit; background: var(--surface2); border: 0.5px solid var(--border); border-radius: var(--radius); color: var(--text); outline: none; transition: border-color 0.15s; }
+  .inp:focus { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(201,162,39,0.14); }
+  textarea.inp { resize: vertical; min-height: 85px; line-height: 1.55; }
+  .err-msg { font-size: 12px; color: var(--red); margin-top: 5px; display: none; }
+  .err-msg.show { display: block; }
+
+  /* CARDS */
+  .card { background: var(--surface); border-radius: var(--radius-lg); border: 0.5px solid var(--border); padding: 1.25rem; margin-bottom: 1rem; }
+  .card-sm { padding: 1rem; }
+
+  /* PAGES */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* HERO */
+  .hero { background: var(--navy); padding: 2rem 1.5rem 2.5rem; }
+  .hero-title { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 5px; }
+  .hero-sub { font-size: 13px; color: rgba(255,255,255,0.5); margin-bottom: 1.25rem; }
+  .search-row { display: flex; gap: 8px; }
+  .search-inp { flex: 1; padding: 10px 14px; font-size: 13px; font-family: inherit; background: rgba(255,255,255,0.1); border: 0.5px solid rgba(255,255,255,0.2); border-radius: var(--radius); color: #fff; outline: none; }
+  .search-inp:focus { border-color: var(--gold); background: rgba(255,255,255,0.15); }
+  .search-inp::placeholder { color: rgba(255,255,255,0.38); }
+
+  /* STATS STRIP */
+  .stats-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 1rem 1.5rem; margin-top: -0.75rem; }
+  .stat-tile { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 0.75rem 1rem; text-align: center; }
+  .stat-num { font-size: 20px; font-weight: 700; color: var(--text); }
+  .stat-lbl { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  /* COMPANY LIST */
+  .section-pad { padding: 0 1.5rem 2rem; }
+  .sec-lbl { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text3); margin-bottom: 0.75rem; }
+  .co-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: 0.65rem; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
+  .co-card:hover { border-color: var(--gold); box-shadow: 0 2px 12px rgba(201,162,39,0.1); }
+  .co-head { display: flex; align-items: center; gap: 12px; }
+  .co-logo { width: 42px; height: 42px; border-radius: 10px; background: var(--navy); color: var(--gold); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+  .co-info { flex: 1; min-width: 0; }
+  .co-name { font-size: 14px; font-weight: 600; color: var(--text); }
+  .co-cat { font-size: 12px; color: var(--text3); margin-top: 2px; }
+  .co-right { text-align: right; flex-shrink: 0; }
+  .co-avg { font-size: 15px; font-weight: 700; color: var(--gold); }
+  .co-cnt { font-size: 11px; color: var(--text3); margin-top: 1px; }
+
+  /* BACK */
+  .back-btn { background: transparent; border: none; display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--text2); cursor: pointer; padding: 0; font-family: inherit; margin-bottom: 1rem; }
+  .back-btn:hover { color: var(--text); }
+
+  /* STARS */
+  .star-row { display: flex; gap: 6px; margin-top: 4px; }
+  .star { font-size: 26px; cursor: pointer; color: #ddd; transition: color 0.1s, transform 0.1s; user-select: none; line-height: 1; }
+  .star:hover, .star.on { color: var(--gold); }
+  .star:hover { transform: scale(1.15); }
+  .star-hint { font-size: 12px; color: var(--text3); margin-left: 8px; align-self: center; min-width: 80px; }
+
+  /* PILLS */
+  .pill-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 5px; }
+  .pill { padding: 5px 12px; font-size: 12px; font-weight: 500; border-radius: 20px; border: 0.5px solid var(--border); background: var(--surface2); color: var(--text2); cursor: pointer; transition: all 0.12s; font-family: inherit; }
+  .pill.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+
+  /* REVIEW CARDS */
+  .rv-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: 0.75rem; animation: fadein 0.3s ease; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .rv-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .av { border-radius: 50%; background: var(--navy); color: var(--gold); display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
+  .av-md { width: 36px; height: 36px; font-size: 12px; }
+  .av-sm { width: 26px; height: 26px; font-size: 9px; }
+  .rv-name { font-size: 14px; font-weight: 600; color: var(--text); }
+  .rv-meta { font-size: 11px; color: var(--text3); margin-top: 1px; }
+  .rv-stars { margin-left: auto; display: flex; gap: 2px; }
+  .rs { font-size: 13px; color: var(--gold); }
+  .rs.off { color: #ddd; }
+  .rv-badge { display: inline-block; padding: 2px 9px; background: rgba(201,162,39,0.13); color: #7A5A10; font-size: 11px; font-weight: 600; border-radius: 20px; margin-bottom: 7px; }
+  .rv-text { font-size: 13px; color: var(--text); line-height: 1.6; margin-bottom: 10px; }
+  .rv-footer { display: flex; align-items: center; gap: 8px; padding-top: 8px; border-top: 0.5px solid var(--border); flex-wrap: wrap; }
+  .react-btn { display: flex; align-items: center; gap: 4px; padding: 4px 10px; font-size: 12px; border-radius: 20px; border: 0.5px solid var(--border); background: transparent; color: var(--text2); cursor: pointer; font-family: inherit; transition: all 0.12s; }
+  .react-btn:hover { background: var(--surface2); color: var(--text); }
+  .react-btn.liked { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .react-btn.disliked { background: var(--red); color: #fff; border-color: var(--red); }
+
+  /* COMMENTS */
+  .comment-sec { margin-top: 10px; border-top: 0.5px solid var(--border); padding-top: 10px; }
+  .comment { display: flex; gap: 8px; margin-bottom: 9px; }
+  .com-body { flex: 1; }
+  .com-name { font-size: 12px; font-weight: 600; color: var(--text); }
+  .com-text { font-size: 12px; color: var(--text2); line-height: 1.55; margin-top: 2px; }
+  .add-comment { display: flex; gap: 6px; margin-top: 8px; align-items: center; flex-wrap: wrap; }
+  .com-inp { flex: 1; min-width: 120px; padding: 7px 10px; font-size: 12px; font-family: inherit; background: var(--surface2); border: 0.5px solid var(--border); border-radius: var(--radius); color: var(--text); outline: none; }
+  .com-inp:focus { border-color: var(--gold); }
+  .com-stars { display: flex; gap: 3px; }
+  .cs { font-size: 16px; cursor: pointer; color: #ddd; transition: color 0.1s; user-select: none; }
+  .cs.on { color: var(--gold); }
+  .com-send { padding: 7px 12px; background: var(--gold); color: var(--navy); font-size: 12px; font-weight: 700; font-family: inherit; border: none; border-radius: var(--radius); cursor: pointer; }
+
+  /* BADGES & TAGS */
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-blue { background: #E6F1FB; color: #0C447C; }
+  .badge-green { background: var(--green-light); color: var(--green); }
+  .badge-red { background: var(--red-light); color: var(--red-dark); }
+  .badge-purple { background: var(--purple-light); color: var(--purple-dark); }
+  .badge-banned { background: var(--red-light); color: var(--red-dark); }
+  .badge-admin { background: var(--purple-light); color: var(--purple-dark); }
+
+  /* COMPANY DETAIL */
+  .score-big { font-size: 44px; font-weight: 700; color: var(--text); line-height: 1; }
+  .divider { height: 0.5px; background: var(--border); margin: 1rem 0; }
+
+  /* TOAST */
+  .toast { background: var(--navy); color: #fff; padding: 10px 16px; border-radius: var(--radius); font-size: 13px; font-weight: 500; margin-top: 10px; text-align: center; display: none; }
+  .toast.show { display: block; }
+
+  /* ADMIN SECTIONS */
+  .admin-sec { display: none; }
+  .admin-sec.active { display: block; }
+
+  /* USER TABLE */
+  .user-row { display: flex; align-items: center; gap: 12px; padding: 0.85rem 1.25rem; border-bottom: 0.5px solid var(--border); }
+  .user-row:last-child { border-bottom: none; }
+  .user-info { flex: 1; min-width: 0; }
+  .user-name { font-size: 13px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .user-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .user-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+  /* ADMIN REV CARD */
+  .adm-rv { background: var(--surface2); border-radius: var(--radius); border: 0.5px solid var(--border); padding: 0.85rem 1rem; margin-bottom: 0.6rem; }
+  .adm-rv-head { display: flex; align-items: flex-start; gap: 10px; }
+  .adm-rv-info { flex: 1; min-width: 0; }
+  .adm-rv-meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 5px; }
+  .adm-rv-text { font-size: 12px; color: var(--text2); line-height: 1.5; margin-top: 4px; }
+  .adm-rv-footer { font-size: 11px; color: var(--text3); margin-top: 6px; display: flex; gap: 12px; }
+
+  /* EMPTY */
+  .empty { text-align: center; padding: 2.5rem 1rem; color: var(--text3); font-size: 13px; }
+
+  /* DASHBOARD GRID */
+  .dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 1.25rem; }
+  .dash-tile { background: var(--surface2); border-radius: var(--radius); padding: 1rem; text-align: center; }
+  .dash-num { font-size: 24px; font-weight: 700; color: var(--text); }
+  .dash-lbl { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  /* ACTIVITY LOG */
+  .act-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 8px 0; border-bottom: 0.5px solid var(--border); font-size: 12px; gap: 10px; }
+  .act-row:last-child { border-bottom: none; }
+  .act-msg { color: var(--text); flex: 1; }
+  .act-time { color: var(--text3); white-space: nowrap; flex-shrink: 0; }
+
+  /* FILTER TABS */
+  .filter-tabs { display: flex; gap: 6px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .ftab { padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 500; border: 0.5px solid var(--border); background: transparent; color: var(--text2); cursor: pointer; font-family: inherit; transition: all 0.12s; }
+  .ftab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+  /* MAX WIDTH */
+  .max-w { max-width: 720px; margin: 0 auto; padding: 1.5rem; }
+  .max-w-sm { max-width: 420px; margin: 0 auto; padding: 1.5rem; }
+
+  @media (max-width: 480px) {
+    .hero { padding: 1.5rem 1rem 2rem; }
+    .stats-strip { grid-template-columns: repeat(3,1fr); padding: 0.75rem 1rem; }
+    .section-pad { padding: 0 1rem 2rem; }
+    .max-w { padding: 1rem; }
+    .max-w-sm { padding: 1rem; }
+    .nav { padding: 0 1rem; }
+    .admin-subnav { padding: 0 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-logo" onclick="goHome()">Bewert<span>Hub</span></div>
+  <div class="nav-right" id="navRight"></div>
+</nav>
+
+<!-- ADMIN SUB-NAV -->
+<div class="admin-subnav hidden" id="adminSubnav">
+  <button class="at active" onclick="switchAdminTab('dashboard')" id="at-dashboard">&#9632; Dashboard</button>
+  <button class="at" onclick="switchAdminTab('users')" id="at-users">&#9632; Benutzer</button>
+  <button class="at" onclick="switchAdminTab('reviews')" id="at-reviews">&#9632; Bewertungen</button>
+  <button class="at" onclick="switchAdminTab('companies')" id="at-companies">&#9632; Firmen</button>
+</div>
+
+<!-- ====== HOME ====== -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-title">Firmen ehrlich bewerten</div>
+    <div class="hero-sub">Erfahrungen teilen &middot; Community-Feedback &middot; Vertrauen aufbauen</div>
+    <div class="search-row">
+      <input class="search-inp" id="searchInp" placeholder="Firma suchen..." oninput="renderCoList(this.value)">
+      <button class="btn btn-gold" onclick="gotoAddCo()">+ Firma</button>
+    </div>
+  </div>
+  <div class="stats-strip">
+    <div class="stat-tile"><div class="stat-num" id="statF">0</div><div class="stat-lbl">Firmen</div></div>
+    <div class="stat-tile"><div class="stat-num" id="statR">0</div><div class="stat-lbl">Bewertungen</div></div>
+    <div class="stat-tile"><div class="stat-num" id="statU">0</div><div class="stat-lbl">Mitglieder</div></div>
+  </div>
+  <div class="section-pad">
+    <div class="sec-lbl">Alle Firmen</div>
+    <div id="coList"></div>
+  </div>
+</div>
+
+<!-- ====== LOGIN ====== -->
+<div id="page-login" class="page">
+  <div class="max-w-sm">
+    <button class="back-btn" onclick="goHome()">&#8592; Zurück</button>
+    <div class="card">
+      <h2 style="font-size:17px;font-weight:600;margin-bottom:4px">Anmelden</h2>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:1.25rem">Mit Ihrem Konto einloggen</p>
+      <div class="field"><label class="lbl">E-Mail</label><input class="inp" id="loginEmail" type="email" placeholder="name@beispiel.de"></div>
+      <div class="field"><label class="lbl">Passwort</label><input class="inp" id="loginPw" type="password" placeholder="••••••••"></div>
+      <div class="err-msg" id="loginErr">E-Mail oder Passwort falsch.</div>
+      <button class="btn btn-navy btn-full" onclick="doLogin()" style="margin-top:10px">Anmelden</button>
+      <div style="text-align:center;margin-top:14px;font-size:12px;color:var(--text2)">Noch kein Konto? <span style="color:var(--gold);cursor:pointer;font-weight:600" onclick="showPage('register')">Registrieren</span></div>
+    </div>
+    <div class="card" style="border-color:var(--purple)">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+        <div style="width:32px;height:32px;border-radius:50%;background:var(--purple);display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px">&#9671;</div>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:var(--text)">Admin-Zugang</div>
+          <div style="font-size:11px;color:var(--text3)">Nur für Administratoren</div>
+        </div>
+      </div>
+      <div class="field"><label class="lbl">Benutzername</label><input class="inp" id="adminUser" placeholder="Benutzername"></div>
+      <div class="field"><label class="lbl">Passwort</label><input class="inp" id="adminPw" type="password" placeholder="••••••••"></div>
+      <div class="err-msg" id="adminErr">Zugangsdaten falsch.</div>
+      <button class="btn btn-purple btn-full" onclick="doAdminLogin()" style="margin-top:8px">Als Admin anmelden</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== REGISTER ====== -->
+<div id="page-register" class="page">
+  <div class="max-w-sm">
+    <button class="back-btn" onclick="goHome()">&#8592; Zurück</button>
+    <div class="card">
+      <h2 style="font-size:17px;font-weight:600;margin-bottom:4px">Konto erstellen</h2>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:1.25rem">Kostenlos und in Sekunden</p>
+      <div class="field"><label class="lbl">Vollständiger Name</label><input class="inp" id="regName" placeholder="Max Mustermann" maxlength="60"></div>
+      <div class="field"><label class="lbl">E-Mail</label><input class="inp" id="regEmail" type="email" placeholder="name@beispiel.de"></div>
+      <div class="field"><label class="lbl">Passwort</label><input class="inp" id="regPw" type="password" placeholder="Mindestens 6 Zeichen"></div>
+      <div class="err-msg" id="regErr"></div>
+      <button class="btn btn-gold btn-full" onclick="doRegister()" style="margin-top:10px">Konto erstellen</button>
+      <div style="text-align:center;margin-top:14px;font-size:12px;color:var(--text2)">Bereits Mitglied? <span style="color:var(--gold);cursor:pointer;font-weight:600" onclick="showPage('login')">Anmelden</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== ADD COMPANY ====== -->
+<div id="page-addco" class="page">
+  <div class="max-w-sm">
+    <button class="back-btn" onclick="goHome()">&#8592; Zurück</button>
+    <div class="card">
+      <h2 style="font-size:17px;font-weight:600;margin-bottom:4px">Firma hinzufügen</h2>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:1.25rem">Tragen Sie eine neue Firma ein, damit andere sie bewerten können</p>
+      <div class="field"><label class="lbl">Firmenname *</label><input class="inp" id="coNameInp" placeholder="z. B. Muster GmbH" maxlength="80"></div>
+      <div class="field"><label class="lbl">Branche *</label>
+        <select class="inp" id="coCatInp">
+          <option value="">Bitte wählen...</option>
+          <option>Einzelhandel</option><option>Gastronomie</option><option>Dienstleistung</option>
+          <option>Handwerk</option><option>IT & Technik</option><option>Gesundheit</option>
+          <option>Finanzen</option><option>Bildung</option><option>Immobilien</option><option>Sonstiges</option>
+        </select>
+      </div>
+      <div class="field"><label class="lbl">Kurzbeschreibung</label><textarea class="inp" id="coDescInp" placeholder="Was macht diese Firma?" maxlength="250"></textarea></div>
+      <div class="field"><label class="lbl">Website</label><input class="inp" id="coWebInp" placeholder="https://beispiel.de" type="url"></div>
+      <div class="err-msg" id="coErr"></div>
+      <button class="btn btn-gold btn-full" onclick="doAddCo()" style="margin-top:6px">Firma eintragen</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== COMPANY DETAIL ====== -->
+<div id="page-company" class="page">
+  <div class="max-w" style="padding-top:1.5rem">
+    <button class="back-btn" onclick="goHome()">&#8592; Zurück zur Übersicht</button>
+    <div class="card" id="coDetailCard"></div>
+    <div id="writeRevSection"></div>
+    <div class="sec-lbl">Alle Bewertungen</div>
+    <div id="coReviews"></div>
+  </div>
+</div>
+
+<!-- ====== ADMIN ====== -->
+<div id="page-admin" class="page">
+  <div class="max-w">
+
+    <!-- DASHBOARD -->
+    <div class="admin-sec active" id="admin-dashboard">
+      <h2 style="font-size:16px;font-weight:600;margin-bottom:1rem;color:var(--text)">Dashboard</h2>
+      <div class="dash-grid">
+        <div class="dash-tile"><div class="dash-num" id="adU">0</div><div class="dash-lbl">Benutzer</div></div>
+        <div class="dash-tile"><div class="dash-num" id="adB">0</div><div class="dash-lbl">Gesperrt</div></div>
+        <div class="dash-tile"><div class="dash-num" id="adF">0</div><div class="dash-lbl">Firmen</div></div>
+        <div class="dash-tile"><div class="dash-num" id="adR">0</div><div class="dash-lbl">Bewertungen</div></div>
+      </div>
+      <div class="card" style="padding:1rem 1.25rem">
+        <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:10px">Letzte Aktivitäten</div>
+        <div id="actLog"></div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="admin-sec" id="admin-users">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+        <h2 style="font-size:16px;font-weight:600;color:var(--text)">Benutzerverwaltung</h2>
+        <span id="userCountBadge" style="font-size:12px;color:var(--text3)"></span>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden"><div id="userTable"></div></div>
+    </div>
+
+    <!-- REVIEWS -->
+    <div class="admin-sec" id="admin-reviews">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+        <h2 style="font-size:16px;font-weight:600;color:var(--text)">Bewertungen moderieren</h2>
+        <span id="revCountBadge" style="font-size:12px;color:var(--text3)"></span>
+      </div>
+      <div class="filter-tabs">
+        <button class="ftab active" id="ft-all" onclick="renderAdminRevs('all')">Alle</button>
+        <button class="ftab" id="ft-low" onclick="renderAdminRevs('low')">1–2 Sterne</button>
+        <button class="ftab" id="ft-liked" onclick="renderAdminRevs('liked')">Meist geliked</button>
+        <button class="ftab" id="ft-new" onclick="renderAdminRevs('new')">Neueste</button>
+      </div>
+      <div id="adminRevList"></div>
+    </div>
+
+    <!-- COMPANIES -->
+    <div class="admin-sec" id="admin-companies">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+        <h2 style="font-size:16px;font-weight:600;color:var(--text)">Firmenverwaltung</h2>
+        <span id="coCountBadge" style="font-size:12px;color:var(--text3)"></span>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden"><div id="adminCoTable"></div></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const SK = 'bewerthub_v4';
+const ADMIN_USER = 'Admin64';
+const ADMIN_PW = 'Noah-DB-23!';
+
+let db = { users: [], companies: [], reviews: [], actLog: [] };
+let me = null;
+let isAdmin = false;
+let currentCoId = null;
+let pendingStar = 0;
+let pendingCStar = {};
+
+/* ---- STORAGE ---- */
+function loadDB() {
+  try { const s = localStorage.getItem(SK); if (s) db = JSON.parse(s); } catch(e) {}
+  if (!db.users) db.users = [];
+  if (!db.companies) db.companies = [];
+  if (!db.reviews) db.reviews = [];
+  if (!db.actLog) db.actLog = [];
+  updateNav(); renderHome();
+}
+
+function saveDB() {
+  try { localStorage.setItem(SK, JSON.stringify(db)); } catch(e) {}
+}
+
+function logAct(msg) {
+  db.actLog.unshift({ msg, time: new Date().toISOString() });
+  if (db.actLog.length > 30) db.actLog = db.actLog.slice(0, 30);
+}
+
+/* ---- HELPERS ---- */
+function ini(n) { return (n || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0].toUpperCase()).join(''); }
+function starsHtml(n, sz) { let s = ''; for (let i = 1; i <= 5; i++) s += `<span class="rs${i <= n ? '' : ' off'}" style="font-size:${sz||13}px">★</span>`; return s; }
+function fmtDate(iso) { return new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: 'short', year: 'numeric' }); }
+function fmtTime(iso) { return new Date(iso).toLocaleString('de-DE', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+function esc(s) { return (s || '').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+/* ---- PAGES ---- */
+function showPage(p) {
+  document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+  document.getElementById('page-' + p).classList.add('active');
+  const sub = document.getElementById('adminSubnav');
+  if (sub) sub.classList.toggle('hidden', !(p === 'admin' && isAdmin));
+  window.scrollTo(0, 0);
+}
+
+function goHome() { showPage('home'); renderHome(); }
+
+function gotoAddCo() {
+  if (!me && !isAdmin) { showPage('login'); return; }
+  showPage('addco');
+}
+
+/* ---- NAV ---- */
+function updateNav() {
+  const nr = document.getElementById('navRight');
+  if (isAdmin) {
+    nr.innerHTML = `<div class="nav-user"><div class="av av-sm" style="background:var(--purple);color:#fff">A</div><span>Admin</span></div><button class="btn btn-ghost" onclick="showPage('admin');renderAdminDash()">Admin-Bereich</button><button class="btn btn-ghost" style="background:rgba(163,45,45,0.3)" onclick="doLogout()">Abmelden</button>`;
+  } else if (me) {
+    nr.innerHTML = `<div class="nav-user"><div class="av av-sm">${ini(me.name)}</div><span>${me.name.split(' ')[0]}</span></div><button class="btn btn-ghost" onclick="doLogout()">Abmelden</button>`;
+  } else {
+    nr.innerHTML = `<button class="btn btn-ghost" onclick="showPage('login')">Anmelden</button><button class="btn btn-gold" onclick="showPage('register')">Registrieren</button>`;
+  }
+}
+
+/* ---- AUTH ---- */
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pw = document.getElementById('loginPw').value;
+  const err = document.getElementById('loginErr');
+  const user = db.users.find(u => u.email === email && u.pw === pw);
+  if (!user) { err.classList.add('show'); return; }
+  if (user.banned) { err.textContent = 'Ihr Konto wurde gesperrt. Bitte wenden Sie sich an den Administrator.'; err.classList.add('show'); return; }
+  err.classList.remove('show'); err.textContent = 'E-Mail oder Passwort falsch.';
+  me = user; isAdmin = false; updateNav(); goHome();
+}
+
+function doAdminLogin() {
+  const u = document.getElementById('adminUser').value.trim();
+  const p = document.getElementById('adminPw').value;
+  const err = document.getElementById('adminErr');
+  if (u === ADMIN_USER && p === ADMIN_PW) {
+    err.classList.remove('show'); me = null; isAdmin = true; updateNav();
+    showPage('admin'); renderAdminDash();
+  } else { err.classList.add('show'); }
+}
+
+function doRegister() {
+  const name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const pw = document.getElementById('regPw').value;
+  const err = document.getElementById('regErr');
+  if (!name || !email || pw.length < 6) { err.textContent = 'Alle Felder ausfüllen (Passwort mind. 6 Zeichen).'; err.classList.add('show'); return; }
+  if (db.users.find(u => u.email === email)) { err.textContent = 'Diese E-Mail ist bereits registriert.'; err.classList.add('show'); return; }
+  err.classList.remove('show');
+  const user = { id: Date.now(), name, email, pw, joined: new Date().toISOString(), banned: false };
+  db.users.push(user);
+  logAct(`Neuer Benutzer registriert: ${name} (${email})`);
+  saveDB(); me = user; isAdmin = false; updateNav(); goHome();
+}
+
+function doLogout() { me = null; isAdmin = false; updateNav(); goHome(); }
+
+/* ---- COMPANY ---- */
+function doAddCo() {
+  const name = document.getElementById('coNameInp').value.trim();
+  const cat = document.getElementById('coCatInp').value;
+  const desc = document.getElementById('coDescInp').value.trim();
+  const web = document.getElementById('coWebInp').value.trim();
+  const err = document.getElementById('coErr');
+  if (!name || !cat) { err.textContent = 'Bitte Firmenname und Branche angeben.'; err.classList.add('show'); return; }
+  err.classList.remove('show');
+  const co = { id: Date.now(), name, cat, desc, web, addedBy: me ? me.id : 0, addedByName: me ? me.name : 'Admin', added: new Date().toISOString() };
+  db.companies.push(co);
+  logAct(`Firma eingetragen: ${name} von ${co.addedByName}`);
+  saveDB();
+  document.getElementById('coNameInp').value = '';
+  document.getElementById('coCatInp').value = '';
+  document.getElementById('coDescInp').value = '';
+  document.getElementById('coWebInp').value = '';
+  goHome();
+}
+
+/* ---- HOME ---- */
+function renderHome() {
+  document.getElementById('statF').textContent = db.companies.length;
+  document.getElementById('statR').textContent = db.reviews.length;
+  document.getElementById('statU').textContent = db.users.length;
+  renderCoList(document.getElementById('searchInp') ? document.getElementById('searchInp').value : '');
+}
+
+function renderCoList(q) {
+  const list = document.getElementById('coList');
+  let cos = [...db.companies];
+  if (q) cos = cos.filter(c => c.name.toLowerCase().includes(q.toLowerCase()) || c.cat.toLowerCase().includes(q.toLowerCase()));
+  if (!cos.length) { list.innerHTML = '<div class="empty">Keine Firmen gefunden. Fügen Sie die erste hinzu!</div>'; return; }
+  list.innerHTML = cos.map(co => {
+    const revs = db.reviews.filter(r => r.coId === co.id);
+    const avg = revs.length ? revs.reduce((a, r) => a + r.rating, 0) / revs.length : 0;
+    return `<div class="co-card" onclick="openCo(${co.id})">
+      <div class="co-head">
+        <div class="co-logo">${ini(co.name)}</div>
+        <div class="co-info">
+          <div class="co-name">${esc(co.name)}</div>
+          <div class="co-cat">${esc(co.cat)}</div>
+        </div>
+        <div class="co-right">
+          <div class="co-avg">${revs.length ? avg.toFixed(1) + ' ★' : '—'}</div>
+          <div class="co-cnt">${revs.length} Bewertung${revs.length !== 1 ? 'en' : ''}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ---- COMPANY DETAIL ---- */
+function openCo(id) {
+  currentCoId = id; pendingStar = 0;
+  showPage('company'); renderCo();
+}
+
+function renderCo() {
+  const co = db.companies.find(c => c.id === currentCoId);
+  if (!co) return;
+  const revs = db.reviews.filter(r => r.coId === co.id);
+  const avg = revs.length ? revs.reduce((a, r) => a + r.rating, 0) / revs.length : 0;
+  const highPct = revs.length ? Math.round(revs.filter(r => r.rating >= 4).length / revs.length * 100) : 0;
+
+  document.getElementById('coDetailCard').innerHTML = `
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+      <div class="co-logo" style="width:52px;height:52px;font-size:16px;border-radius:12px">${ini(co.name)}</div>
+      <div>
+        <div style="font-size:18px;font-weight:700;color:var(--text)">${esc(co.name)}</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:2px">${esc(co.cat)}${co.web ? ` &middot; <a href="${esc(co.web)}" target="_blank" style="color:var(--gold);text-decoration:none">${esc(co.web)}</a>` : ''}</div>
+      </div>
+    </div>
+    ${co.desc ? `<div style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:14px">${esc(co.desc)}</div>` : ''}
+    <div class="divider"></div>
+    <div style="display:flex;gap:24px;align-items:center">
+      <div>
+        <div class="score-big">${revs.length ? avg.toFixed(1) : '—'}</div>
+        <div style="display:flex;gap:2px;margin-top:5px">${revs.length ? starsHtml(Math.round(avg), 18) : ''}</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:3px">${revs.length} Bewertung${revs.length !== 1 ? 'en' : ''}</div>
+      </div>
+      <div>
+        ${revs.length ? `<span class="badge badge-blue">${revs.length} Meinungen</span> <span class="badge badge-green">${highPct}% empfehlen</span>` : '<span style="font-size:12px;color:var(--text3)">Noch keine Bewertungen</span>'}
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--text3);margin-top:12px">Eingetragen von ${esc(co.addedByName)} &middot; ${fmtDate(co.added)}</div>
+  `;
+
+  const wr = document.getElementById('writeRevSection');
+  if (!me) {
+    wr.innerHTML = `<div class="card card-sm" style="text-align:center;margin-bottom:1rem"><p style="font-size:13px;color:var(--text2);margin-bottom:10px">Melden Sie sich an, um eine Bewertung zu schreiben</p><button class="btn btn-navy" onclick="showPage('login')">Anmelden</button></div>`;
+  } else {
+    const myRev = db.reviews.find(r => r.coId === co.id && r.userId === me.id);
+    if (myRev) {
+      wr.innerHTML = `<div class="card card-sm" style="margin-bottom:1rem;border-color:var(--gold)"><div style="font-size:13px;color:var(--text2)">&#10003; Sie haben diese Firma bereits bewertet: ${starsHtml(myRev.rating, 13)}</div></div>`;
+    } else {
+      wr.innerHTML = `<div class="card" style="margin-bottom:1rem">
+        <div class="sec-lbl" style="margin-bottom:0.75rem">Ihre Bewertung schreiben</div>
+        <div class="field"><label class="lbl">Bewertung *</label>
+          <div style="display:flex;align-items:center;gap:4px">
+            <div class="star-row" id="fStars">${[1,2,3,4,5].map(i=>`<span class="star" data-v="${i}">★</span>`).join('')}</div>
+            <span class="star-hint" id="fStarHint">Wählen Sie aus</span>
+          </div>
+        </div>
+        <div class="field"><label class="lbl">Bereich</label>
+          <div class="pill-row" id="fPills">${['Produkt','Service','Lieferung','Beratung','Preis-Leistung','Atmosphäre'].map(c=>`<button class="pill" data-cat="${c}">${c}</button>`).join('')}</div>
+        </div>
+        <div class="field"><label class="lbl">Erfahrungsbericht</label>
+          <textarea class="inp" id="revText" placeholder="Was haben Sie erlebt? Seien Sie ehrlich und konkret." maxlength="600"></textarea>
+        </div>
+        <div class="err-msg" id="revErr">Bitte wählen Sie eine Sternebewertung.</div>
+        <button class="btn btn-gold btn-full" onclick="submitRev()" style="margin-top:6px">Bewertung veröffentlichen</button>
+        <div class="toast" id="revToast">&#10003; Ihre Bewertung wurde erfolgreich veröffentlicht!</div>
+      </div>`;
+      setupFStars(); setupFPills();
+    }
+  }
+
+  const rc = document.getElementById('coReviews');
+  const sorted = [...revs].sort((a, b) => new Date(b.date) - new Date(a.date));
+  if (!sorted.length) { rc.innerHTML = '<div class="empty">Noch keine Bewertungen für diese Firma. Seien Sie die Erste!</div>'; return; }
+  rc.innerHTML = sorted.map(r => buildRevCard(r)).join('');
+}
+
+function buildRevCard(r) {
+  const c = r.comments || [];
+  const likes = r.likes || 0;
+  const dislikes = r.dislikes || 0;
+  const myLike = me && (r.likedBy || []).includes(me.id);
+  const myDislike = me && (r.dislikedBy || []).includes(me.id);
+  return `<div class="rv-card" id="rc-${r.id}">
+    <div class="rv-head">
+      <div class="av av-md">${ini(r.userName)}</div>
+      <div><div class="rv-name">${esc(r.userName)}</div><div class="rv-meta">${fmtDate(r.date)}</div></div>
+      <div class="rv-stars">${starsHtml(r.rating, 13)}</div>
+    </div>
+    ${r.category ? `<span class="rv-badge">${esc(r.category)}</span>` : ''}
+    ${r.text ? `<div class="rv-text">${esc(r.text)}</div>` : ''}
+    <div class="rv-footer">
+      <button class="react-btn${myLike ? ' liked' : ''}" onclick="reactRev(${r.id},'like')">&#128077; ${likes}</button>
+      <button class="react-btn${myDislike ? ' disliked' : ''}" onclick="reactRev(${r.id},'dislike')">&#128078; ${dislikes}</button>
+      <button class="react-btn" onclick="toggleCS(${r.id})" style="margin-left:auto">&#128172; ${c.length}</button>
+    </div>
+    <div class="comment-sec" id="cs-${r.id}" style="display:none">
+      <div id="cl-${r.id}">${buildComments(r)}</div>
+      ${me ? `<div class="add-comment">
+        <div class="av av-sm">${ini(me.name)}</div>
+        <input class="com-inp" id="ci-${r.id}" placeholder="Kommentieren..." maxlength="300">
+        <div class="com-stars" id="csr-${r.id}">${[1,2,3,4,5].map(i=>`<span class="cs" data-rid="${r.id}" data-v="${i}">★</span>`).join('')}</div>
+        <button class="com-send" onclick="submitCom(${r.id})">Senden</button>
+      </div>` : `<div style="font-size:12px;color:var(--text3);text-align:center;padding:6px 0"><span style="color:var(--gold);cursor:pointer;font-weight:600" onclick="showPage('login')">Anmelden</span> um zu kommentieren</div>`}
+    </div>
+  </div>`;
+}
+
+function buildComments(r) {
+  const c = r.comments || [];
+  if (!c.length) return '<div style="font-size:12px;color:var(--text3);margin-bottom:8px">Noch keine Kommentare.</div>';
+  return c.map(x => `<div class="comment">
+    <div class="av av-sm">${ini(x.userName)}</div>
+    <div class="com-body">
+      <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+        <span class="com-name">${esc(x.userName)}</span>
+        <span style="font-size:11px;color:var(--text3)">${fmtDate(x.date)}</span>
+        ${x.rating ? starsHtml(x.rating, 11) : ''}
+      </div>
+      <div class="com-text">${esc(x.text)}</div>
+    </div>
+  </div>`).join('');
+}
+
+function toggleCS(rid) {
+  const cs = document.getElementById('cs-' + rid);
+  if (cs) { cs.style.display = cs.style.display === 'none' ? 'block' : 'none'; setupCStar(rid); }
+}
+
+function setupCStar(rid) {
+  pendingCStar[rid] = pendingCStar[rid] || 0;
+  const row = document.getElementById('csr-' + rid); if (!row) return;
+  row.querySelectorAll('.cs').forEach(s => {
+    s.classList.toggle('on', +s.dataset.v <= pendingCStar[rid]);
+    s.onclick = () => { pendingCStar[rid] = +s.dataset.v; setupCStar(rid); };
+  });
+}
+
+function reactRev(rid, type) {
+  if (!me) { showPage('login'); return; }
+  const rev = db.reviews.find(r => r.id === rid); if (!rev) return;
+  if (!rev.likedBy) rev.likedBy = []; if (!rev.dislikedBy) rev.dislikedBy = [];
+  if (!rev.likes) rev.likes = 0; if (!rev.dislikes) rev.dislikes = 0;
+  if (type === 'like') {
+    if (rev.likedBy.includes(me.id)) { rev.likedBy = rev.likedBy.filter(x => x !== me.id); rev.likes = Math.max(0, rev.likes - 1); }
+    else { rev.likedBy.push(me.id); rev.likes++; if (rev.dislikedBy.includes(me.id)) { rev.dislikedBy = rev.dislikedBy.filter(x => x !== me.id); rev.dislikes = Math.max(0, rev.dislikes - 1); } }
+  } else {
+    if (rev.dislikedBy.includes(me.id)) { rev.dislikedBy = rev.dislikedBy.filter(x => x !== me.id); rev.dislikes = Math.max(0, rev.dislikes - 1); }
+    else { rev.dislikedBy.push(me.id); rev.dislikes++; if (rev.likedBy.includes(me.id)) { rev.likedBy = rev.likedBy.filter(x => x !== me.id); rev.likes = Math.max(0, rev.likes - 1); } }
+  }
+  saveDB();
+  const wasOpen = document.getElementById('cs-' + rid) && document.getElementById('cs-' + rid).style.display !== 'none';
+  const card = document.getElementById('rc-' + rid);
+  if (card) { card.outerHTML = buildRevCard(rev); }
+  if (wasOpen) { const cs = document.getElementById('cs-' + rid); if (cs) { cs.style.display = 'block'; setupCStar(rid); } }
+}
+
+function submitCom(rid) {
+  const inp = document.getElementById('ci-' + rid); if (!inp) return;
+  const text = inp.value.trim(); if (!text) return;
+  const rev = db.reviews.find(r => r.id === rid); if (!rev) return;
+  if (!rev.comments) rev.comments = [];
+  rev.comments.push({ id: Date.now(), userId: me.id, userName: me.name, text, rating: pendingCStar[rid] || 0, date: new Date().toISOString() });
+  pendingCStar[rid] = 0;
+  saveDB();
+  const card = document.getElementById('rc-' + rid);
+  if (card) { card.outerHTML = buildRevCard(rev); }
+  const cs = document.getElementById('cs-' + rid); if (cs) { cs.style.display = 'block'; setupCStar(rid); }
+}
+
+function setupFStars() {
+  let sel = 0;
+  const hints = ['', 'Sehr schlecht', 'Schlecht', 'In Ordnung', 'Gut', 'Ausgezeichnet'];
+  document.querySelectorAll('#fStars .star').forEach(s => {
+    s.onmouseenter = () => { const v = +s.dataset.v; document.querySelectorAll('#fStars .star').forEach(x => x.classList.toggle('on', +x.dataset.v <= v)); const h = document.getElementById('fStarHint'); if (h) h.textContent = hints[v]; };
+    s.onmouseleave = () => { document.querySelectorAll('#fStars .star').forEach(x => x.classList.toggle('on', +x.dataset.v <= sel)); const h = document.getElementById('fStarHint'); if (h) h.textContent = hints[sel] || 'Wählen Sie aus'; };
+    s.onclick = () => { sel = +s.dataset.v; pendingStar = sel; const h = document.getElementById('fStarHint'); if (h) h.textContent = hints[sel]; };
+  });
+}
+
+function setupFPills() {
+  document.querySelectorAll('#fPills .pill').forEach(p => {
+    p.onclick = () => { document.querySelectorAll('#fPills .pill').forEach(x => x.classList.remove('on')); p.classList.add('on'); };
+  });
+}
+
+function submitRev() {
+  if (!pendingStar) { const e = document.getElementById('revErr'); if (e) e.classList.add('show'); return; }
+  const text = document.getElementById('revText').value.trim();
+  const cat = document.querySelector('#fPills .pill.on');
+  const co = db.companies.find(c => c.id === currentCoId);
+  const rev = { id: Date.now(), coId: currentCoId, userId: me.id, userName: me.name, rating: pendingStar, category: cat ? cat.dataset.cat : '', text, date: new Date().toISOString(), likes: 0, dislikes: 0, likedBy: [], dislikedBy: [], comments: [] };
+  db.reviews.push(rev);
+  logAct(`${me.name} hat ${co ? co.name : '?'} bewertet (${pendingStar} Sterne)`);
+  saveDB();
+  const t = document.getElementById('revToast'); if (t) { t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000); }
+  pendingStar = 0;
+  setTimeout(() => renderCo(), 700);
+}
+
+/* ======= ADMIN ======= */
+function switchAdminTab(tab) {
+  document.querySelectorAll('.admin-sec').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.at').forEach(t => t.classList.remove('active'));
+  document.getElementById('admin-' + tab).classList.add('active');
+  const btn = document.getElementById('at-' + tab); if (btn) btn.classList.add('active');
+  if (tab === 'dashboard') renderAdminDash();
+  if (tab === 'users') renderAdminUsers();
+  if (tab === 'reviews') renderAdminRevs('all');
+  if (tab === 'companies') renderAdminCos();
+}
+
+function renderAdminDash() {
+  const banned = db.users.filter(u => u.banned).length;
+  document.getElementById('adU').textContent = db.users.length;
+  document.getElementById('adB').textContent = banned;
+  document.getElementById('adF').textContent = db.companies.length;
+  document.getElementById('adR').textContent = db.reviews.length;
+  const log = document.getElementById('actLog');
+  if (!db.actLog.length) { log.innerHTML = '<div class="empty" style="padding:1rem">Noch keine Aktivitäten aufgezeichnet.</div>'; return; }
+  log.innerHTML = db.actLog.map(l => `<div class="act-row"><span class="act-msg">${esc(l.msg)}</span><span class="act-time">${fmtTime(l.time)}</span></div>`).join('');
+}
+
+function renderAdminUsers() {
+  const tbl = document.getElementById('userTable');
+  const badge = document.getElementById('userCountBadge');
+  if (badge) badge.textContent = `${db.users.length} Benutzer`;
+  if (!db.users.length) { tbl.innerHTML = '<div class="empty">Noch keine registrierten Benutzer.</div>'; return; }
+  tbl.innerHTML = db.users.map(u => {
+    const rc = db.reviews.filter(r => r.userId === u.id).length;
+    return `<div class="user-row">
+      <div class="av av-md" style="${u.banned ? 'background:#A32D2D' : ''}">${ini(u.name)}</div>
+      <div class="user-info">
+        <div class="user-name">${esc(u.name)} ${u.banned ? '<span class="badge badge-banned">Gesperrt</span>' : ''}</div>
+        <div class="user-sub">${esc(u.email)} &middot; ${rc} Bewertung${rc !== 1 ? 'en' : ''} &middot; seit ${fmtDate(u.joined)}</div>
+      </div>
+      <div class="user-actions">
+        ${u.banned
+          ? `<button class="btn btn-success btn-sm" onclick="toggleBan(${u.id})">&#128275; Entsperren</button>`
+          : `<button class="btn btn-warn btn-sm" onclick="toggleBan(${u.id})">&#128274; Sperren</button>`
+        }
+        <button class="btn btn-danger btn-sm" onclick="deleteUser(${u.id})" title="Benutzer löschen">&#128465;</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleBan(uid) {
+  const user = db.users.find(u => u.id === uid); if (!user) return;
+  user.banned = !user.banned;
+  logAct(`Benutzer ${user.banned ? 'gesperrt' : 'entsperrt'}: ${user.name} (${user.email})`);
+  saveDB(); renderAdminUsers(); renderAdminDash();
+}
+
+function deleteUser(uid) {
+  const user = db.users.find(u => u.id === uid); if (!user) return;
+  if (!confirm(`Benutzer "${user.name}" wirklich löschen?\n\nAlle seine Bewertungen und Kommentare werden ebenfalls entfernt. Diese Aktion kann nicht rückgängig gemacht werden.`)) return;
+  db.reviews = db.reviews.filter(r => r.userId !== uid);
+  db.reviews.forEach(r => { r.comments = (r.comments || []).filter(c => c.userId !== uid); });
+  db.users = db.users.filter(u => u.id !== uid);
+  logAct(`Benutzer gelöscht: ${user.name} (${user.email})`);
+  saveDB(); renderAdminUsers(); renderAdminDash();
+}
+
+function renderAdminRevs(filter) {
+  document.querySelectorAll('.ftab').forEach(b => b.classList.remove('active'));
+  const ft = document.getElementById('ft-' + filter); if (ft) ft.classList.add('active');
+  const list = document.getElementById('adminRevList');
+  const badge = document.getElementById('revCountBadge');
+  let revs = [...db.reviews];
+  if (filter === 'low') revs = revs.filter(r => r.rating <= 2);
+  if (filter === 'liked') revs = revs.sort((a, b) => (b.likes || 0) - (a.likes || 0));
+  if (filter === 'new') revs = revs.sort((a, b) => new Date(b.date) - new Date(a.date));
+  if (filter === 'all') revs = revs.sort((a, b) => new Date(b.date) - new Date(a.date));
+  if (badge) badge.textContent = `${revs.length} Bewertung${revs.length !== 1 ? 'en' : ''}`;
+  if (!revs.length) { list.innerHTML = '<div class="empty">Keine Bewertungen gefunden.</div>'; return; }
+  list.innerHTML = revs.map(r => {
+    const co = db.companies.find(c => c.id === r.coId);
+    return `<div class="adm-rv" id="arv-${r.id}">
+      <div class="adm-rv-head">
+        <div class="adm-rv-info">
+          <div class="adm-rv-meta">
+            <div class="av av-sm">${ini(r.userName)}</div>
+            <span style="font-size:13px;font-weight:600;color:var(--text)">${esc(r.userName)}</span>
+            <span style="font-size:12px;color:var(--text3)">über</span>
+            <span style="font-size:13px;font-weight:600;color:var(--navy)">${co ? esc(co.name) : '?'}</span>
+            <span style="display:flex;gap:2px">${starsHtml(r.rating, 12)}</span>
+            <span style="font-size:11px;color:var(--text3)">${fmtDate(r.date)}</span>
+            ${r.category ? `<span class="rv-badge" style="margin-bottom:0">${esc(r.category)}</span>` : ''}
+          </div>
+          ${r.text ? `<div class="adm-rv-text">${esc(r.text).substring(0, 250)}${r.text.length > 250 ? '…' : ''}</div>` : '<div class="adm-rv-text" style="font-style:italic;color:var(--text3)">Kein Text</div>'}
+          <div class="adm-rv-footer">
+            <span>&#128077; ${r.likes || 0}</span>
+            <span>&#128078; ${r.dislikes || 0}</span>
+            <span>&#128172; ${(r.comments || []).length} Kommentar${(r.comments || []).length !== 1 ? 'e' : ''}</span>
+          </div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="deleteReview(${r.id})" style="flex-shrink:0">&#128465; Löschen</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function deleteReview(rid) {
+  const rev = db.reviews.find(r => r.id === rid); if (!rev) return;
+  const co = db.companies.find(c => c.id === rev.coId);
+  if (!confirm(`Bewertung von "${rev.userName}"${co ? ' über ' + co.name : ''} wirklich löschen?\n\nDiese Aktion kann nicht rückgängig gemacht werden.`)) return;
+  db.reviews = db.reviews.filter(r => r.id !== rid);
+  logAct(`Bewertung gelöscht: von ${rev.userName}${co ? ' über ' + co.name : ''} (${rev.rating} Sterne)`);
+  saveDB();
+  const activeFilter = document.querySelector('.ftab.active');
+  renderAdminRevs(activeFilter ? activeFilter.id.replace('ft-', '') : 'all');
+  renderAdminDash();
+}
+
+function renderAdminCos() {
+  const tbl = document.getElementById('adminCoTable');
+  const badge = document.getElementById('coCountBadge');
+  if (badge) badge.textContent = `${db.companies.length} Firmen`;
+  if (!db.companies.length) { tbl.innerHTML = '<div class="empty">Noch keine Firmen eingetragen.</div>'; return; }
+  tbl.innerHTML = db.companies.map(co => {
+    const revs = db.reviews.filter(r => r.coId === co.id);
+    const avg = revs.length ? revs.reduce((a, r) => a + r.rating, 0) / revs.length : 0;
+    return `<div class="user-row">
+      <div class="co-logo" style="width:36px;height:36px;font-size:11px;border-radius:8px;flex-shrink:0">${ini(co.name)}</div>
+      <div class="user-info">
+        <div class="user-name">${esc(co.name)}</div>
+        <div class="user-sub">${esc(co.cat)} &middot; ${revs.length} Bewertung${revs.length !== 1 ? 'en' : ''} &middot; &oslash; ${revs.length ? avg.toFixed(1) : '—'} &middot; von ${esc(co.addedByName)}</div>
+      </div>
+      <div class="user-actions">
+        <button class="btn btn-outline btn-sm" onclick="openCo(${co.id});showPage('company')">&#128065; Ansehen</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteCo(${co.id})">&#128465; Löschen</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function deleteCo(id) {
+  const co = db.companies.find(c => c.id === id); if (!co) return;
+  if (!confirm(`Firma "${co.name}" und alle ${db.reviews.filter(r => r.coId === id).length} Bewertungen wirklich löschen?\n\nDiese Aktion kann nicht rückgängig gemacht werden.`)) return;
+  db.reviews = db.reviews.filter(r => r.coId !== id);
+  db.companies = db.companies.filter(c => c.id !== id);
+  logAct(`Firma gelöscht: ${co.name} (inkl. aller Bewertungen)`);
+  saveDB(); renderAdminCos(); renderAdminDash();
+}
+
+/* ---- BOOT ---- */
+loadDB();
+</script>
+</body>
+</html>
